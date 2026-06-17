@@ -84,11 +84,18 @@ except ImportError:
             with codecs.open(self._path, 'w', encoding=encoding) as f:
                 f.write(content)
 
-# Fix encoding for Python 2 on Windows
-if sys.version_info[0] < 3:
-    import codecs as codecs_module
-    sys.stdout = codecs_module.getwriter('utf-8')(sys.stdout)
-    sys.stderr = codecs_module.getwriter('utf-8')(sys.stderr)
+# Fix encoding for Windows
+if sys.platform == 'win32':
+    import os
+    os.environ['PYTHONIOENCODING'] = 'utf-8'
+    if sys.version_info[0] < 3:
+        import codecs as codecs_module
+        sys.stdout = codecs_module.getwriter('utf-8')(sys.stdout)
+        sys.stderr = codecs_module.getwriter('utf-8')(sys.stderr)
+    else:
+        if hasattr(sys.stdout, 'reconfigure'):
+            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+            sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 # 项目根目录
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -140,18 +147,19 @@ def create_shell_template(script_name, description=""):
         script_name: 脚本名称（不含扩展名）
         description: 脚本描述
     """
+    # 使用字符串拼接避免 format 与 shell 语法冲突
     template = """#!/bin/bash
 # ============================================
-# {name}.sh
-# {desc}
-# 创建时间: {time}
+# """ + script_name + """.sh
+# """ + (description or '请添加脚本描述') + """
+# 创建时间: """ + datetime.now().strftime('%Y-%m-%d %H:%M:%S') + """
 # ============================================
 
 # 严格模式
 set -euo pipefail
 
 # 获取脚本所在目录
-SCRIPT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}}" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ============================================
 # 颜色定义
@@ -165,36 +173,32 @@ NC='\\033[0m' # No Color
 # ============================================
 # 日志函数
 # ============================================
-log_info() {{
-    echo -e "${{GREEN}}[INFO]${{NC}} $1"
-}}
+log_info() {
+    echo -e "${GREEN}[INFO]${NC} $1"
+}
 
-log_warn() {{
-    echo -e "${{YELLOW}}[WARN]${{NC}} $1"
-}}
+log_warn() {
+    echo -e "${YELLOW}[WARN]${NC} $1"
+}
 
-log_error() {{
-    echo -e "${{RED}}[ERROR]${{NC}} $1"
-}}
+log_error() {
+    echo -e "${RED}[ERROR]${NC} $1"
+}
 
 # ============================================
 # 主程序入口
 # ============================================
-main() {{
+main() {
     log_info "脚本开始执行..."
 
     # TODO: 在这里添加脚本逻辑
 
     log_info "脚本执行完成！"
-}}
+}
 
 # 执行主程序
 main "$@"
-""".format(
-        name=script_name,
-        desc=description or '请添加脚本描述',
-        time=datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    )
+"""
     return template
 
 def create_python_template(script_name, description="", python_version="3"):

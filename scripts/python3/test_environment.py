@@ -71,8 +71,8 @@ def test_file_operations():
     print("文件操作测试")
     print("=" * 50)
 
-    # 获取项目根目录
-    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # 获取项目根目录（从 scripts/python3/ 向上两级）
+    project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     print(u"项目根目录: {0}".format(project_root))
 
     # 检查目录存在

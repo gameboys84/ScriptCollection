@@ -190,8 +190,13 @@ def check_virtualenv():
     return False
 
 
-def create_venv():
-    """创建 Python 虚拟环境"""
+def create_venv(force=False):
+    """
+    创建 Python 虚拟环境
+
+    Args:
+        force: 如果为 True，强制删除已存在的虚拟环境并重新创建
+    """
     venv_dir = os.path.join(PROJECT_ROOT, '.venv')
 
     safe_print("\n创建虚拟环境...")
@@ -199,16 +204,12 @@ def create_venv():
     # 检查是否已存在
     if os.path.exists(venv_dir):
         print_warning("虚拟环境已存在: {0}".format(venv_dir))
-        try:
-            response = safe_input("是否删除并重新创建？(y/N): ")
-        except KeyboardInterrupt:
-            response = 'n'
-            safe_print()
-        if response.lower() == 'y':
-            safe_print("删除旧的虚拟环境...")
+        if force:
+            safe_print("强制删除旧的虚拟环境...")
             shutil.rmtree(venv_dir)
         else:
-            safe_print("跳过创建")
+            # 非交互模式，跳过创建
+            safe_print("跳过创建（使用 --force 强制重建）")
             return True
 
     # 根据 Python 版本选择创建方式
@@ -619,7 +620,9 @@ def main():
 
     elif '--create-venv' in sys.argv:
         if check_python_version() and check_venv():
-            results['venv_created'] = create_venv()
+            # 检查是否有 --force 参数
+            force = '--force' in sys.argv
+            results['venv_created'] = create_venv(force=force)
             if results['venv_created']:
                 results['activation_scripts'] = create_activation_scripts()
 
@@ -639,7 +642,9 @@ def main():
             results['git_bash'] = setup_git_bash()
 
         if results['venv_module']:
-            results['venv_created'] = create_venv()
+            # 检查是否有 --force 参数
+            force = '--force' in sys.argv
+            results['venv_created'] = create_venv(force=force)
 
             if results['venv_created']:
                 results['activation_scripts'] = create_activation_scripts()

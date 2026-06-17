@@ -153,7 +153,8 @@ class ScriptRunner:
             if os.path.exists(python_path):
                 return python_path
 
-        # 2. 使用当前 Python
+        # 2. 使用当前 Python (使用 sys.executable 确保路径正确)
+        # Windows 上 Python 3 可能是 python3.exe 而不是 python.exe
         return sys.executable
 
     def _find_shell(self):
@@ -292,14 +293,23 @@ class ScriptRunner:
             if sys.platform == 'win32' and use_chcp:
                 os.system('chcp 65001 >nul 2>&1')
 
+            # 构建 Popen 参数
+            popen_kwargs = {
+                'stdout': subprocess.PIPE,
+                'stderr': subprocess.PIPE,
+                'env': env,
+                'cwd': PROJECT_ROOT
+            }
+
+            # Windows 上 Python 3 可能没有 python.exe，只有 python3.exe
+            # 使用 executable 参数确保使用正确的解释器
+            if sys.platform == 'win32':
+                # 检查是否是 Python 命令
+                if 'python' in cmd[0].lower():
+                    popen_kwargs['executable'] = sys.executable
+
             # 执行命令
-            proc = subprocess.Popen(
-                cmd,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                env=env,
-                cwd=PROJECT_ROOT
-            )
+            proc = subprocess.Popen(cmd, **popen_kwargs)
 
             # 等待执行完成
             timeout = self.config['execution']['default_timeout']

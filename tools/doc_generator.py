@@ -263,7 +263,8 @@ def generate_script_doc(metadata, output_dir):
         output_dir: 输出目录
     """
     script_name = Path(metadata['filename']).stem
-    doc_path = output_dir / "{}.md".format(script_name)
+    # 添加 AutoGen_ 前缀以标识自动生成的文档
+    doc_path = output_dir / "AutoGen_{}.md".format(script_name)
 
     content = """# {script_name}
 
@@ -339,7 +340,8 @@ def generate_index(all_metadata):
             description = metadata['description'] or '暂无描述'
             # 截取第一行作为简短描述
             short_desc = description.split('\n')[0][:50]
-            content += "| [{}]({}.md) | {} |\n".format(script_name, script_name, short_desc)
+            # 链接到 AutoGen_ 前缀的文件
+            content += "| [{}](AutoGen_{}.md) | {} |\n".format(script_name, script_name, short_desc)
 
         content += "\n"
 
@@ -403,7 +405,7 @@ def generate_docs(script_type=None, script_name=None):
         type_metadata = []
 
         for script in scripts:
-            print(u"📄 正在生成文档: {}".format(script.name))
+            print(u"正在生成文档: {}".format(script.name))
 
             metadata = extract_metadata(script, stype)
             type_metadata.append(metadata)
@@ -416,7 +418,7 @@ def generate_docs(script_type=None, script_name=None):
     # 生成索引
     generate_index(all_metadata)
 
-    print(u"\n✅ 文档生成完成！")
+    print(u"\n文档生成完成！")
     print(u"   文档目录: {}".format(DOCS_DIR))
 
     return 0

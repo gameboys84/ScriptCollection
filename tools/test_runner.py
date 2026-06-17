@@ -193,6 +193,10 @@ def run_python_test(script_path, test_path=None):
         # text parameter is Python 3.7+, use universal_newlines for compatibility
         if sys.version_info[0] >= 3:
             kwargs['text'] = True
+            # Fix encoding for Windows
+            if sys.platform == 'win32':
+                kwargs['encoding'] = 'utf-8'
+                kwargs['errors'] = 'replace'
 
         # 如果有专用测试文件，运行测试
         if test_path and test_path.exists():
@@ -266,6 +270,10 @@ def run_shell_test(script_path, test_path=None):
                 }
                 if sys.version_info[0] >= 3:
                     kwargs['text'] = True
+                    # Fix encoding for Windows
+                    if sys.platform == 'win32':
+                        kwargs['encoding'] = 'utf-8'
+                        kwargs['errors'] = 'replace'
 
                 proc = subprocess.Popen(cmd, **kwargs)
                 try:
@@ -327,6 +335,10 @@ def run_batch_test(script_path, test_path=None):
         }
         if sys.version_info[0] >= 3:
             kwargs['text'] = True
+            # Fix encoding for Windows
+            if sys.platform == 'win32':
+                kwargs['encoding'] = 'utf-8'
+                kwargs['errors'] = 'replace'
 
         proc = subprocess.Popen(['cmd', '/c', str(run_script)], **kwargs)
         try:
