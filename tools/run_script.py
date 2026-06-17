@@ -195,6 +195,19 @@ class ScriptRunner:
 
         # 确定 Python 解释器
         python = self.python_executable
+
+        # 根据脚本路径判断 Python 版本
+        # 如果脚本在 python2 目录下，使用 python2
+        script_dir = os.path.dirname(script_path)
+        if 'python2' in script_dir.replace('\\', '/'):
+            # 尝试使用 python2 或 python
+            try:
+                subprocess.Popen(['python', '--version'], stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                python = 'python'
+            except (OSError, IOError):
+                # 如果 python 不可用，继续使用 python3
+                pass
+
         if python is None:
             return {'success': False, 'error': 'Python 解释器未找到'}
 
@@ -306,7 +319,14 @@ class ScriptRunner:
             if sys.platform == 'win32':
                 # 检查是否是 Python 命令
                 if 'python' in cmd[0].lower():
-                    popen_kwargs['executable'] = sys.executable
+                    # 根据脚本路径判断 Python 版本
+                    script_path = cmd[1] if len(cmd) > 1 else ''
+                    if 'python2' in script_path.replace('\\', '/'):
+                        # Python 2 脚本，使用 python 命令（不替换 executable）
+                        pass
+                    else:
+                        # Python 3 脚本，使用当前 Python
+                        popen_kwargs['executable'] = sys.executable
 
             # 执行命令
             proc = subprocess.Popen(cmd, **popen_kwargs)

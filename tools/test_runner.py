@@ -167,13 +167,14 @@ def discover_scripts(script_type=None):
 
     return scripts
 
-def run_python_test(script_path, test_path=None):
+def run_python_test(script_path, test_path=None, stype='python3'):
     """
     运行 Python 脚本测试
 
     Args:
         script_path: 脚本路径
         test_path: 可选的测试文件路径
+        stype: 脚本类型 ('python2' 或 'python3')
 
     Returns:
         (是否成功, 输出信息, 执行时间)
@@ -181,8 +182,13 @@ def run_python_test(script_path, test_path=None):
     start_time = time.time()
 
     try:
-        # 优先使用 Python 3
-        python_cmd = sys.executable
+        # 根据脚本类型选择 Python 版本
+        if stype == 'python2':
+            # Python 2 脚本使用 python 命令
+            python_cmd = 'python'
+        else:
+            # Python 3 脚本使用当前 Python
+            python_cmd = sys.executable
 
         # Python 2/3 compatible subprocess call
         kwargs = {
@@ -441,7 +447,7 @@ def run_tests(script_type=None, script_name=None):
 
             # 根据类型运行测试
             if stype in ['python2', 'python3']:
-                success, output, elapsed = run_python_test(script, test_file)
+                success, output, elapsed = run_python_test(script, test_file, stype)
             elif stype == 'shell':
                 success, output, elapsed = run_shell_test(script, test_file)
             elif stype == 'batch':
