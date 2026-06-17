@@ -1,0 +1,89 @@
+# ScriptCollection 统一运行环境配置
+# ==========================================
+
+# Python 环境配置
+python:
+  # 推荐的 Python 版本
+  version: "3.9"
+  # 虚拟环境目录
+  venv_dir: ".venv"
+  # requirements 文件位置
+  requirements: "requirements.txt"
+  # 额外的 pip 配置
+  pip_config:
+    # 阿里云镜像源（国内加速）
+    index_url: "https://pypi.tuna.tsinghua.edu.cn/simple/"
+    trusted_host: "pypi.tuna.tsinghua.edu.cn"
+
+# Shell 环境配置
+shell:
+  # 推荐的 Shell 类型
+  type: "bash"
+  # Windows 上的 Shell 解决方案
+  windows:
+    # 使用 Git Bash（推荐）
+    preferred: "git_bash"
+    # Git Bash 可能的安装路径
+    paths:
+      - "C:\\Program Files\\Git\\bin\\bash.exe"
+      - "C:\\Program Files (x86)\\Git\\bin\\bash.exe"
+      - "%LOCALAPPDATA%\\Programs\\Git\\bin\\bash.exe"
+  # Linux/macOS 配置
+  unix:
+    paths:
+      - "/bin/bash"
+      - "/usr/bin/bash"
+      - "/usr/local/bin/bash"
+
+# 环境变量配置
+environment_variables:
+  # Python 编码设置
+  PYTHONIOENCODING: "utf-8"
+  # 语言设置
+  LANG: "en_US.UTF-8"
+  LC_ALL: "en_US.UTF-8"
+  # 项目根目录（自动设置）
+  PROJECT_ROOT: ""
+
+# 脚本执行配置
+execution:
+  # 默认超时时间（秒）
+  default_timeout: 60
+  # 最大超时时间（秒）
+  max_timeout: 300
+  # 编码设置
+  encoding: "utf-8"
+  # 日志目录
+  log_dir: "logs"
+
+# 路径配置
+paths:
+  # 脚本目录
+  scripts:
+    batch: "scripts/batch"
+    shell: "scripts/shell"
+    python2: "scripts/python2"
+    python3: "scripts/python3"
+  # 测试目录
+  tests:
+    batch: "tests/batch"
+    shell: "tests/shell"
+    python2: "tests/python2"
+    python3: "tests/python3"
+  # 工具目录
+  tools: "tools"
+  # 日志目录
+  logs: "logs"
+  # 临时文件目录
+  temp: "temp"
+
+# 日志配置
+logging:
+  # 日志级别: DEBUG, INFO, WARNING, ERROR
+  level: "INFO"
+  # 日志文件
+  file: "logs/script_execution.log"
+  # 日志格式
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  # 是否输出到控制台
+  console_output: true

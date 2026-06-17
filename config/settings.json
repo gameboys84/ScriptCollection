@@ -1,0 +1,47 @@
+{
+  "project": {
+    "name": "ScriptCollection",
+    "version": "1.0.0",
+    "description": "日常脚本收集，支持多类型脚本的统一管理和测试"
+  },
+  "directories": {
+    "scripts": "scripts",
+    "tests": "tests",
+    "docs": "docs",
+    "templates": "templates",
+    "tools": "tools",
+    "examples": "examples"
+  },
+  "script_types": {
+    "batch": {
+      "extensions": [".bat", "cmd"],
+      "interpreter": "cmd.exe",
+      "test_framework": "batch_test_runner"
+    },
+    "shell": {
+      "extensions": [".sh", ".bash"],
+      "interpreter": "bash",
+      "test_framework": "shell_test_runner"
+    },
+    "python2": {
+      "extensions": [".py"],
+      "interpreter": "python2",
+      "test_framework": "pytest"
+    },
+    "python3": {
+      "extensions": [".py"],
+      "interpreter": "python3",
+      "test_framework": "pytest"
+    }
+  },
+  "documentation": {
+    "auto_generate": true,
+    "format": "markdown",
+    "include_examples": true
+  },
+  "testing": {
+    "timeout_seconds": 30,
+    "parallel": false,
+    "verbose": true
+  }
+}
